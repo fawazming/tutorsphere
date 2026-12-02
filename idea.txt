@@ -1,0 +1,63 @@
+TutorSphere - Private Tutoring & CBT Management System (Feature Spec)
+
+NOTE (v2): This is the original brief. Gateway/Paystack/webhook references are superseded by the shipped manual payment verification flow (parent claim → staff verify). See README.md for the current feature set, AI (Groq) integration, report designer, backups and updater.
+1. Architecture & Low-Token Engineering Rules (For AI Coder)
+Stack: Raw PHP (8.1+ recommended), vanilla JS/CSS (or lightweight CSS), PDO (ERRMODE_EXCEPTION), no heavy frameworks or large JS/CSS bundles.
+Low-Token Coding Discipline:
+Keep files small, single-purpose, and flatly organized (e.g., config/, db/, auth/, cbt/, scores/, payments/, admin/, portal/).
+Write SQL queries compatible with both SQLite and MySQL wherever possible (use ANSI SQL, ISO dates YYYY-MM-DD, integer booleans 0/1, and a thin DB adapter/schema runner).
+Avoid over-engineering, unnecessary abstractions, or verbose boilerplate; keep prompts/comments concise and code self-documenting.
+SQLite-First & MySQL Migration:
+Ship ready-to-run out of the box using a local SQLite file (storage/app.sqlite) with automatic table creation on first run.
+Provide a Database Config & Migration tool (Admin UI + CLI script): test MySQL connection credentials, export/import or migrate tables & data from SQLite to MySQL safely (handling foreign keys/transactions/IDs), and switch active driver via config (sqlite vs. mysql).
+2. Brand Customization & White-Label Settings
+Brand Identity: Customize brand name (Tutor Sphere), tagline, logo upload, favicon, contact info, and timezone (critical for online students abroad across different time zones).
+Theme & Layout Customization: Customize primary/secondary colors, accent colors, login page banner/message, and portal welcome text.
+Subjects & Programs: Create/edit subjects and tracks (e.g., Mathematics, Quran Teaching, English, Coding) with custom grading scales, pass marks, and subject-specific settings (e.g., RTL/Arabic text support or special notes for Quran/language classes).
+Report Card & Score Sheet Templates: Customize report sheet layout/fields (term/session label, tutor remarks, attendance summary, grade bands like A–F or custom tiers, signature/stamp text, printable/PDF-friendly view).
+3. Role-Based Access Control (RBAC) & User Management
+Four Core User Roles + Custom Staff Permissions:
+Super Admin / Owner (You): Full system access, brand settings, DB migration, staff/role permissions, financial overrides.
+Staff / Tutor: Granular permission toggles per staff member (e.g., can create/edit questions, can grade/publish scores, can view payments, can manage assigned students only, cannot delete records).
+Student: Login to take assigned CBT exams, view own results/report sheets, view own payment status/receipts, update basic profile/timezone.
+Parent: Login to monitor linked child(ren)'s CBT results, download/view report sheets, view invoices/payment history, and initiate/record payments.
+Account & Access Controls:
+Create, edit, suspend/activate, and reset passwords for users.
+Link one Parent account to one or multiple Student accounts.
+Assign Students/Subjects to specific Staff/Tutors.
+Session security: password hashing (password_hash / password_verify), CSRF tokens on forms, role/permission middleware checks on every endpoint.
+4. Computer-Based Testing (CBT) Engine
+Question Bank & Exam Builder:
+Create exams tied to a subject, level/class, duration (timer), start/end availability window, attempt limits, and passing score.
+Support multiple question types:
+Multiple Choice (Single & Multi-select)
+True / False
+Fill in the Blanks (exact match, case-insensitive option, and/or acceptable keyword/answer list)
+Optional question shuffling, option shuffling, point values per question, and explanations shown after submission/review.
+Student Exam Experience:
+Clean distraction-free exam runner with countdown timer, question navigator (answered/flagged/unanswered), and auto-save progress (so network hiccups abroad don't wipe answers).
+Auto-submission when time expires; manual submit with confirmation.
+Grading & Review:
+Automatic grading for objective/auto-gradable items; optional manual override/review for fill-in-the-blank or special items.
+Instant or scheduled release of scores and answer review to students/parents.
+5. Score Sheets & Report Sheets
+Score Sheets (Raw & Calculated):
+Combine CBT scores with manual/class assessments (homework, participation, recitation/test scores) using customizable weightings.
+Filterable/exportable score sheets by student, subject, exam, or term/session.
+Report Sheets:
+Generate structured report cards per student (by term, month, or custom period) showing subjects, scores, grades, tutor comments, and overall summary.
+Accessible in Student and Parent portals, with a clean Print / Save as PDF stylesheet.
+6. Payments, Billing & Subscriptions
+Flexible Fee & Payment Tracking:
+Support per-session, monthly/termly tuition, or exam/package fees—customizable per student or program, including multi-currency labels/amounts (helpful for international/abroad students).
+Track invoices/dues: Paid, Partial, Pending, Overdue.
+Payment Recording & Gateway Hooks:
+Admin/authorized staff can log manual payments (bank transfer, cash, Zelle/Wise/transfer reference, etc.) and issue receipts.
+Clean modular payment integration points (e.g., Paystack/Flutterwave/Stripe webhooks or manual proof/reference submission) without locking core logic into one provider.
+Access / Visibility Rules (Configurable):
+Optional setting to remind or restrict non-core views (such as full report sheets or new exams) if a student has overdue balances—toggleable per policy or student.
+7. Portals, Dashboards & Audit Logs
+Admin Dashboard: Overview of active students, upcoming/completed CBT exams, pending scores, payment status summary, and quick actions.
+Staff Dashboard: Assigned students, exams to create/grade, score sheets to update.
+Student & Parent Portals: Upcoming/available CBT tests, past exam scores, report sheets, fee balances, and payment receipts.
+Activity / Audit Log (Lightweight): Track key actions (logins, exam submissions, score edits, payment entries, DB migrations) for accountability.

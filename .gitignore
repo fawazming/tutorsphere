@@ -1,0 +1,25 @@
+# Runtime database and snapshots (created automatically on first run)
+/storage/app.sqlite
+/storage/app.sqlite-*
+/storage/backups/
+/storage/proofs/
+/storage/updates/
+
+# Local database configuration (contains server credentials)
+/config/db.local.php
+
+# Uploaded logos/favicons (keep the folder guard)
+/assets/uploads/*
+!/assets/uploads/.htaccess
+
+# Local tooling / OS files
+/__MACOSX/
+/.opencode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Temporary test scripts
+/test-*.php
+/lint.php
+/scan.php
